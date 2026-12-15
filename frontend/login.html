@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login · SMART INVENTORY HUB</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="auth-body">
+  <main class="auth-shell">
+    <section class="auth-hero glass">
+      <div class="logo-mark">SIH</div>
+      <p class="eyebrow">Offline Kirana BusinessOS</p>
+      <h1>SMART INVENTORY HUB</h1>
+      <p>Billing, stock, suppliers, credit ledger, expenses and reports for Indian kirana stores — all working locally in your browser.</p>
+      <div class="hero-grid">
+        <span>⚡ Fast POS</span><span>📦 Stock Control</span><span>💳 Customer Credit</span><span>📊 Daily Reports</span>
+      </div>
+    </section>
+    <section class="auth-card glass">
+      <h2>Welcome back</h2>
+      <p class="muted">Use demo login or register a local account.</p>
+      <form id="loginForm">
+        <label>Username<input id="loginUser" required value="owner" autocomplete="username" /></label>
+        <label>Password<input id="loginPass" required value="1234" type="password" autocomplete="current-password" /></label>
+        <label>Role<select id="loginRole"><option>Owner</option><option>Manager</option><option>Employee</option></select></label>
+        <button class="primary" type="submit">Enter Store Dashboard</button>
+      </form>
+      <details>
+        <summary>Create local user</summary>
+        <form id="registerForm" class="mini-form">
+          <input id="regName" placeholder="Name" required />
+          <input id="regUser" placeholder="Username" required />
+          <input id="regPass" placeholder="Password" required type="password" />
+          <select id="regRole"><option>Owner</option><option>Manager</option><option>Employee</option></select>
+          <button type="submit" class="secondary">Register</button>
+        </form>
+      </details>
+      <p class="tiny">Demo: owner / 1234, manager / 1234, employee / 1234</p>
+    </section>
+  </main>
+  <script src="auth.js"></script>
+</body>
+</html>

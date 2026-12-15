@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SMART INVENTORY HUB · Kirana ERP</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand"><div class="logo-mark">SIH</div><div><strong>SMART INVENTORY HUB</strong><small>Kirana Store ERP</small></div></div>
+      <button class="nav active" data-view="dashboard">🏠 Dashboard</button>
+      <button class="nav" data-view="pos">🧾 POS Billing</button>
+      <button class="nav" data-view="sales">📜 Sales History</button>
+      <button class="nav" data-view="inventory">📦 Inventory</button>
+      <button class="nav" data-view="purchases">🚚 Purchases</button>
+      <button class="nav" data-view="suppliers">🏭 Suppliers</button>
+      <button class="nav" data-view="returns">↩️ Returns / Damage</button>
+      <button class="nav" data-view="employees">🧑‍💼 Employees</button>
+      <button class="nav" data-view="customers">👥 Customers & Credit</button>
+      <button class="nav" data-view="expenses">💸 Expenses</button>
+      <button class="nav" data-view="reports">📊 Reports</button>
+      <button class="nav" data-view="settings">⚙️ Settings</button>
+      <button class="nav" data-view="tools">🛠️ Tools</button>
+      <div class="sidebar-card"><b>Today shortcut</b><p>Press <kbd>/</kbd> search product, <kbd>F2</kbd> POS, <kbd>F4</kbd> save bill.</p></div>
+    </aside>
+    <main class="main">
+      <header class="topbar">
+        <div><p class="eyebrow" id="todayText"></p><h1 id="pageTitle">Dashboard</h1></div>
+        <div class="top-actions">
+          <input id="globalSearch" placeholder="Search SKU, product, customer..." />
+          <span id="backendStatus" class="backend-status">Browser Save</span>
+          <button id="darkToggle" class="icon-btn">🌙</button>
+          <button id="logoutBtn" class="danger ghost">Logout</button>
+        </div>
+      </header>
+      <section id="alertStrip" class="alert-strip"></section>
+
+      <section class="view active" id="dashboard">
+        <div class="metric-grid">
+          <article class="metric"><span>Today Sales</span><strong id="mTodaySales">₹0</strong><small id="mBillCount">0 bills</small></article>
+          <article class="metric"><span>Stock Value</span><strong id="mStockValue">₹0</strong><small>MRP inventory</small></article>
+          <article class="metric"><span>Low Stock</span><strong id="mLowStock">0</strong><small>items need order</small></article>
+          <article class="metric"><span>Customer Credit</span><strong id="mCredit">₹0</strong><small>pending udhaar</small></article>
+        </div>
+        <div class="grid two">
+          <section class="panel"><div class="panel-head"><h2>7-day sales trend</h2><button id="seedBtn" class="secondary">Reload Demo Data</button></div><canvas id="salesChart" height="190"></canvas></section>
+          <section class="panel"><h2>Smart reorder assistant</h2><div id="reorderList" class="list"></div><button id="autoPOBtn" class="primary full">Generate purchase list from low stock</button></section>
+        </div>
+        <div class="grid two">
+          <section class="panel"><h2>Recent Bills</h2><div id="recentSales" class="table-wrap"></div></section>
+          <section class="panel"><h2>Activity Log</h2><div id="activityLog" class="timeline"></div></section>
+        </div>
+      </section>
+
+      <section class="view" id="pos">
+        <div class="pos-layout">
+          <section class="panel">
+            <div class="panel-head"><h2>Fast Kirana Billing</h2><button id="clearCartBtn" class="ghost">Clear</button></div>
+            <div class="form-row"><input id="posSearch" placeholder="Scan barcode / enter SKU / search item" /><input id="posQty" type="number" min="1" value="1" /><button id="addToCartBtn" class="primary">Add</button></div>
+            <div id="quickProducts" class="chip-grid"></div>
+            <div id="cartTable" class="table-wrap"></div>
+          </section>
+          <section class="panel bill-box">
+            <h2>Bill Summary</h2>
+            <label>Customer<select id="billCustomer"></select></label>
+            <label>Payment<select id="paymentMode"><option>Cash</option><option>UPI</option><option>Card</option><option>Credit/Udhaar</option></select></label>
+            <label>Discount ₹<input id="billDiscount" type="number" min="0" value="0" /></label>
+            <label>GST %<input id="billTax" type="number" min="0" value="0" /></label>
+            <div class="totals"><span>Subtotal</span><b id="billSubtotal">₹0</b><span>Tax</span><b id="billTaxAmt">₹0</b><span>Grand Total</span><strong id="billGrand">₹0</strong></div>
+            <button id="saveBillBtn" class="primary full">Save Bill & Reduce Stock</button>
+            <button id="printReceiptBtn" class="secondary full">Print Last Receipt</button>
+          </section>
+        </div>
+      </section>
+
+
+      <section class="view" id="sales">
+        <div class="hero-panel panel">
+          <div><p class="eyebrow">Billing command center</p><h2>Sales History & Invoice Control</h2><p class="muted">View, print, delete wrong invoices, and optionally restore stock when removing a bill.</p></div>
+          <div class="mini-metrics" id="salesSummary"></div>
+        </div>
+        <section class="panel"><div class="panel-head"><h2>All Sales Bills</h2><div class="toolbar compact"><input id="salesSearch" placeholder="Search invoice / customer / payment" /><button id="exportSalesBtn" class="secondary">Export Sales CSV</button></div></div><div id="salesTable" class="table-wrap"></div></section>
+      </section>
+
+      <section class="view" id="inventory">
+        <section class="panel">
+          <div class="panel-head"><h2>Inventory Master</h2><button id="openProductForm" class="primary">+ Add Product</button></div>
+          <div class="toolbar"><input id="inventorySearch" placeholder="Search product / SKU / barcode" /><select id="categoryFilter"><option value="">All Categories</option></select><select id="stockFilter"><option value="">All Stock</option><option value="low">Low stock</option><option value="out">Out of stock</option></select><button id="exportInventoryBtn" class="secondary">Export CSV</button></div>
+          <div id="inventoryTable" class="table-wrap"></div>
+        </section>
+      </section>
+
+      <section class="view" id="purchases">
+        <div class="grid two">
+          <section class="panel"><h2>Receive Stock / Purchase</h2><form id="purchaseForm" class="stack"><select id="purchaseProduct"></select><input id="purchaseSupplier" placeholder="Supplier name" required /><input id="purchaseQty" type="number" min="1" placeholder="Quantity" required /><input id="purchaseCost" type="number" min="0" placeholder="Cost per unit" required /><button class="primary">Receive Stock</button></form></section>
+          <section class="panel"><h2>Purchase History</h2><div id="purchaseTable" class="table-wrap"></div></section>
+        </div>
+      </section>
+
+
+      <section class="view" id="suppliers">
+        <div class="grid two">
+          <section class="panel"><h2>Add Supplier</h2><form id="supplierForm" class="stack"><input id="supplierName" placeholder="Supplier / distributor name" required /><input id="supplierPhone" placeholder="Phone" /><input id="supplierArea" placeholder="Market / area" /><input id="supplierBalance" type="number" value="0" placeholder="Opening payable balance" /><button class="primary">Save Supplier</button></form></section>
+          <section class="panel"><h2>Supplier Payable Payment</h2><form id="supplierPayForm" class="stack"><select id="paySupplier"></select><input id="supplierPayAmount" type="number" min="1" placeholder="Amount paid" required /><button class="secondary">Record Payment</button></form></section>
+        </div>
+        <section class="panel"><h2>Supplier Directory & Payables</h2><div id="supplierTable" class="table-wrap"></div></section>
+      </section>
+
+      <section class="view" id="returns">
+        <div class="grid two">
+          <section class="panel"><h2>Return / Damage / Expiry Entry</h2><form id="returnForm" class="stack"><select id="returnProduct"></select><input id="returnQty" type="number" min="1" placeholder="Quantity" required /><select id="returnType"><option>Damaged Stock</option><option>Expired Stock</option><option>Customer Return - Restock</option><option>Customer Return - Waste</option></select><input id="returnReason" placeholder="Reason / note" /><button class="primary">Save Return/Damage</button></form></section>
+          <section class="panel"><h2>Why this is useful</h2><p class="muted">Damaged or expired stock reduces quantity. Customer return with restock increases quantity. Every entry is saved in audit history.</p></section>
+        </div>
+        <section class="panel"><h2>Return & Damage History</h2><div id="returnTable" class="table-wrap"></div></section>
+      </section>
+
+      <section class="view" id="employees">
+        <div class="grid two">
+          <section class="panel"><h2>Add Employee</h2><form id="employeeForm" class="stack"><input id="employeeName" placeholder="Employee name" required /><select id="employeeRole"><option>Cashier</option><option>Store Helper</option><option>Manager</option><option>Delivery</option></select><input id="employeePhone" placeholder="Phone" /><input id="employeeSalary" type="number" min="0" placeholder="Monthly salary" /><button class="primary">Save Employee</button></form></section>
+          <section class="panel"><h2>Mark Attendance</h2><form id="attendanceForm" class="stack"><select id="attendanceEmployee"></select><select id="attendanceStatus"><option>Present</option><option>Half Day</option><option>Absent</option><option>Paid Leave</option></select><button class="secondary">Mark Today</button></form></section>
+        </div>
+        <section class="panel"><h2>Employee Records</h2><div id="employeeTable" class="table-wrap"></div></section>
+      </section>
+
+      <section class="view" id="customers">
+        <div class="customer-hero panel">
+          <div><p class="eyebrow">Udhaar control center</p><h2>Customer Credit & Ledger</h2><p class="muted">Record credit sales, receive payments, track outstanding balances and maintain a full ledger history.</p></div>
+          <div id="customerSummary" class="mini-metrics"></div>
+        </div>
+        <div class="grid two">
+          <section class="panel"><h2>Add Customer</h2><form id="customerForm" class="stack"><input id="customerName" placeholder="Customer name" required /><input id="customerPhone" placeholder="Phone" /><input id="customerAddress" placeholder="Address / area" /><input id="customerOpening" type="number" min="0" value="0" placeholder="Opening credit / old due" /><button class="primary">Save Customer</button></form></section>
+          <section class="panel"><h2>Record Credit Payment</h2><form id="creditPayForm" class="stack"><select id="creditCustomer"></select><input id="creditAmount" type="number" min="1" placeholder="Amount received" required /><select id="creditMode"><option>Cash</option><option>UPI</option><option>Card</option><option>Bank Transfer</option></select><input id="creditNote" placeholder="Note / reference number" /><button class="secondary">Receive Payment & Update Ledger</button></form><div id="selectedCustomerDue" class="due-preview"></div></section>
+        </div>
+        <section class="panel"><div class="panel-head"><h2>Customer Master</h2><input id="customerSearch" placeholder="Search customer / phone / area" /></div><div id="customerTable" class="table-wrap"></div></section>
+        <section class="panel"><div class="panel-head"><h2>Customer Ledger Transactions</h2><select id="ledgerCustomerFilter"><option value="">All customers</option></select></div><div id="customerLedgerTable" class="table-wrap"></div></section>
+      </section>
+
+      <section class="view" id="expenses">
+        <div class="grid two">
+          <section class="panel"><h2>Add Expense</h2><form id="expenseForm" class="stack"><input id="expenseTitle" placeholder="Rent, electricity, staff salary..." required /><select id="expenseCategory"><option>Rent</option><option>Electricity</option><option>Salary</option><option>Transport</option><option>Maintenance</option><option>Other</option></select><input id="expenseAmount" type="number" min="1" placeholder="Amount" required /><button class="primary">Save Expense</button></form></section>
+          <section class="panel"><h2>Expense History</h2><div id="expenseTable" class="table-wrap"></div></section>
+        </div>
+      </section>
+
+      <section class="view" id="reports">
+        <div class="metric-grid">
+          <article class="metric"><span>Total Sales</span><strong id="rSales">₹0</strong></article><article class="metric"><span>Total Profit</span><strong id="rProfit">₹0</strong></article><article class="metric"><span>Expenses</span><strong id="rExpenses">₹0</strong></article><article class="metric"><span>Net</span><strong id="rNet">₹0</strong></article>
+        </div>
+        <div class="grid two"><section class="panel"><h2>Top Selling Items</h2><div id="topProducts"></div></section><section class="panel"><h2>AI-style Store Health</h2><div id="healthBox" class="health-box"></div></section></div>
+      </section>
+
+
+      <section class="view" id="settings">
+        <div class="hero-panel panel">
+          <div><p class="eyebrow">Control room</p><h2>Store Settings & Automation</h2><p class="muted">Customize your kirana store profile, receipt, tax defaults, theme feel, and data behavior.</p></div>
+          <div class="settings-orb">⚙️</div>
+        </div>
+        <div class="grid two">
+          <section class="panel"><h2>Store Profile</h2><form id="settingsForm" class="stack"><input id="setStoreName" placeholder="Store name" /><input id="setPhone" placeholder="Store phone" /><input id="setGstin" placeholder="GSTIN / registration" /><input id="setAddress" placeholder="Store address" /><input id="setReceiptFooter" placeholder="Receipt footer message" /><button class="primary">Save Settings</button></form></section>
+          <section class="panel"><h2>Billing Defaults</h2><form id="billingSettingsForm" class="stack"><label>Default GST %<input id="setDefaultTax" type="number" min="0" value="0" /></label><label>Low Stock Alert Limit<input id="setGlobalReorder" type="number" min="0" value="5" /></label><label>Theme Mode<select id="setThemeMode"><option value="auto">Auto / current</option><option value="light">Light Premium</option><option value="dark">Dark Premium</option></select></label><button class="secondary">Apply Billing Defaults</button></form></section>
+        </div>
+        <section class="panel"><h2>Settings Preview</h2><div id="settingsPreview" class="receipt-preview"></div></section>
+      </section>
+
+      <section class="view" id="tools">
+        <div class="grid two">
+          <section class="panel"><h2>Backup / Restore</h2><p class="muted">Save all local store data as JSON and restore later.</p><button id="backupBtn" class="primary">Download Backup</button><label class="file-label">Restore JSON<input id="restoreFile" type="file" accept="application/json" /></label></section>
+          <section class="panel"><h2>Bulk Import Products</h2><p class="muted">CSV columns: name,sku,barcode,category,supplier,price,cost,stock,reorder</p><textarea id="csvInput" placeholder="Paste CSV here..."></textarea><button id="importCsvBtn" class="secondary">Import Products</button></section>
+          <section class="panel"><h2>Python AI Forecast</h2><p class="muted">Calls the Python backend and analyzes saved SQLite business data.</p><button id="aiForecastBtn" class="primary">Run Python AI Forecast</button><div id="aiForecastBox" class="health-box"></div></section>
+          <section class="panel danger-zone"><h2>Delete / Clean Stored Data</h2><p class="muted">Remove wrong stored entries. These actions save to SQLite immediately when backend is running.</p><div class="danger-grid"><button id="clearSalesBtn" class="danger">Clear Sales</button><button id="clearExpensesBtn" class="danger">Clear Expenses</button><button id="clearPurchasesBtn" class="danger">Clear Purchases</button><button id="clearReturnsBtn" class="danger">Clear Returns</button><button id="clearLedgerBtn" class="danger">Clear Customer Ledger</button><button id="clearActivitiesBtn" class="danger">Clear Activity Log</button><button id="factoryResetBtn" class="danger wide">Factory Reset Full Store Data</button></div></section>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <dialog id="productDialog">
+    <form id="productForm" method="dialog" class="modal-form">
+      <h2 id="productFormTitle">Add Product</h2><input type="hidden" id="productId" />
+      <div class="form-grid"><label>Name<input id="pName" required /></label><label>SKU<input id="pSku" required /></label><label>Barcode<input id="pBarcode" /></label><label>Category<input id="pCategory" required /></label><label>Supplier<input id="pSupplier" /></label><label>MRP / Sale Price<input id="pPrice" type="number" min="0" required /></label><label>Cost Price<input id="pCost" type="number" min="0" required /></label><label>Stock Qty<input id="pStock" type="number" min="0" required /></label><label>Reorder Level<input id="pReorder" type="number" min="0" required /></label><label>Unit<select id="pUnit"><option>pcs</option><option>kg</option><option>g</option><option>ltr</option><option>pack</option></select></label></div>
+      <menu><button value="cancel" class="ghost">Cancel</button><button id="saveProductBtn" value="default" class="primary">Save Product</button></menu>
+    </form>
+  </dialog>
+  <script src="app.js"></script>
+</body>
+</html>

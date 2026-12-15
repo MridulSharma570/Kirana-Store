@@ -1,0 +1,84 @@
+CREATE DATABASE IF NOT EXISTS smart_inventory_hub CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE smart_inventory_hub;
+
+CREATE TABLE users (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(120) NOT NULL,
+  username VARCHAR(80) UNIQUE NOT NULL,
+  password_hash VARCHAR(255) NOT NULL,
+  role ENUM('Owner','Manager','Employee') NOT NULL DEFAULT 'Employee',
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE products (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(180) NOT NULL,
+  sku VARCHAR(80) UNIQUE NOT NULL,
+  barcode VARCHAR(120),
+  category VARCHAR(100),
+  supplier VARCHAR(140),
+  price DECIMAL(10,2) NOT NULL DEFAULT 0,
+  cost DECIMAL(10,2) NOT NULL DEFAULT 0,
+  stock DECIMAL(10,2) NOT NULL DEFAULT 0,
+  reorder_level DECIMAL(10,2) NOT NULL DEFAULT 5,
+  unit VARCHAR(20) DEFAULT 'pcs',
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE customers (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(140) NOT NULL,
+  phone VARCHAR(30),
+  address VARCHAR(255),
+  credit DECIMAL(10,2) DEFAULT 0
+);
+
+CREATE TABLE sales (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  invoice VARCHAR(80) UNIQUE NOT NULL,
+  customer_name VARCHAR(140),
+  payment VARCHAR(40),
+  subtotal DECIMAL(10,2),
+  tax DECIMAL(10,2),
+  discount DECIMAL(10,2),
+  grand DECIMAL(10,2),
+  profit DECIMAL(10,2),
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE sales_items (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  sale_id INT NOT NULL,
+  product_id INT,
+  name VARCHAR(180),
+  qty DECIMAL(10,2),
+  price DECIMAL(10,2),
+  cost DECIMAL(10,2),
+  total DECIMAL(10,2),
+  FOREIGN KEY (sale_id) REFERENCES sales(id) ON DELETE CASCADE
+);
+
+CREATE TABLE purchases (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  product_id INT,
+  supplier VARCHAR(140),
+  qty DECIMAL(10,2),
+  cost DECIMAL(10,2),
+  total DECIMAL(10,2),
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE expenses (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  title VARCHAR(180),
+  category VARCHAR(80),
+  amount DECIMAL(10,2),
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE audit_logs (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  user_name VARCHAR(120),
+  action TEXT,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
